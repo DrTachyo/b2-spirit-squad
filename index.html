@@ -188,7 +188,7 @@ function seed(){
  goals:[],
  res:[],
  posts:[],
- mg:[],pairs:{},pins:{u1:'98542a00028f3e885bbd0c3a65d48372d7ec90cc91997af6cb2fadaef2afe3aa',u2:'a96ce54c27f76a88ec62dc3c9f432f7938b92eb37973b29fd0e5617e84754aee',u3:'cbe1cb68df5b9062953b581f524c928f227f7c35af8c390b2a6584428bcd3645',u4:'77c697fcd0fbbac6a008d1be5612acfb6b47153c5980a7964622f5f8bbc908c1',u5:'f4d2b5e034a95360c068144584f4623ceae07d5e2286c7c315e195af9e2340d7',u6:'d7ff001a7c28986f0684a49e85d2cc7b363a0c99e219370737d6d3cca44c7048'}}}
+ mg:[],pins:{u1:'98542a00028f3e885bbd0c3a65d48372d7ec90cc91997af6cb2fadaef2afe3aa',u2:'a96ce54c27f76a88ec62dc3c9f432f7938b92eb37973b29fd0e5617e84754aee',u3:'cbe1cb68df5b9062953b581f524c928f227f7c35af8c390b2a6584428bcd3645',u4:'77c697fcd0fbbac6a008d1be5612acfb6b47153c5980a7964622f5f8bbc908c1',u5:'f4d2b5e034a95360c068144584f4623ceae07d5e2286c7c315e195af9e2340d7',u6:'d7ff001a7c28986f0684a49e85d2cc7b363a0c99e219370737d6d3cca44c7048'}}}
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!S.users)S=seed();if(!S.mg)S.mg=[];
 const SB={url:'https://teriotoixpdrbfstjpym.supabase.co',key:'sb_publishable_KwR5Zbs1RBYtQceeupDD0Q_viclWXeQ'},SBON=/^https:\/\//.test(SB.url)&&SB.key.length>20;
@@ -198,7 +198,7 @@ function setBase(d){BASE=JSON.parse(JSON.stringify(d));try{localStorage.setItem(
 const lsave=()=>{try{S.bv=BV;localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const save=()=>{CH++;DIRTY=true;lsave();if(SBON&&S.me)push()};
 const HD=SB.key.startsWith('eyJ')?{apikey:SB.key,Authorization:'Bearer '+SB.key}:{apikey:SB.key};
-function myDoc(){const id=S.me;return{uid:id,user:me(),pin:S.pins[id],goals:S.goals.filter(g=>g.u===id),res:S.res.filter(r=>r.u===id).map(r=>({...r,v:[]})),posts:S.posts.filter(q=>q.u===id).map(q=>({...q,c:[]})),mg:S.mg.filter(m=>m.u===id),votes:{res:S.res.filter(r=>r.v.includes(id)).map(r=>r.id),posts:S.posts.filter(q=>q.v.includes(id)).map(q=>q.id)},cmts:S.posts.flatMap(q=>q.c.filter(c=>c.u===id).map(c=>({pid:q.id,b:c.b}))),pairs:S.pairs,pt:S.pairsAt||0}}
+function myDoc(){const id=S.me;return{uid:id,user:me(),pin:S.pins[id],goals:S.goals.filter(g=>g.u===id),res:S.res.filter(r=>r.u===id).map(r=>({...r,v:[]})),posts:S.posts.filter(q=>q.u===id).map(q=>({...q,c:[]})),mg:S.mg.filter(m=>m.u===id),votes:{res:S.res.filter(r=>r.v.includes(id)).map(r=>r.id),posts:S.posts.filter(q=>q.v.includes(id)).map(q=>q.id)},cmts:S.posts.flatMap(q=>q.c.filter(c=>c.u===id).map(c=>({pid:q.id,b:c.b}))),}}
 function push(){clearTimeout(PUSH);PUSH=setTimeout(doSave,350)}
 async function doSave(){
  if(!SBON||!S.me)return;if(SAVING){NEED=1;return}SAVING=true;
@@ -247,7 +247,6 @@ function mergeDocs(B,L,Sv){
   const out={...Sv,user:u,votes,cmts:[...cs.values()],
     goals:mergeList(B.goals,L.goals,Sv.goals),res:mergeList(B.res,L.res,Sv.res),posts:mergeList(B.posts,L.posts,Sv.posts),mg:mergeList(B.mg,L.mg,Sv.mg),
     pin:eq(L.pin,B.pin)?Sv.pin:L.pin};
-  if((L.pt||0)>(Sv.pt||0)){out.pairs=L.pairs;out.pt=L.pt}
   return out;
 }
 async function conflict(silent){
@@ -267,8 +266,8 @@ async function conflict(silent){
 function build(rows){const by={};rows.forEach(r=>{if(r.id.startsWith('p:'))by[r.data.uid]=r.data});const sd=seed(),ids=sd.users.map(u=>u.id),old=S;
  if(old.me&&!DIRTY){const own=rows.find(r=>r.id==='p:'+old.me);if(own)BV=own.data.v||0}
  const D=ids.map((id,i)=>(old.me&&id===old.me&&(DIRTY||!by[id])?myDoc():by[id])||{uid:id,user:old.users.find(x=>x.id===id)||sd.users[i],pin:old.pins[id],goals:[],res:[],posts:[],mg:[],votes:{res:[],posts:[]},cmts:[]});
- const n={me:old.me,tab:old.tab,users:D.map(d=>d.user),goals:D.flatMap(d=>d.goals),res:D.flatMap(d=>d.res.map(r=>({...r,v:[]}))),posts:D.flatMap(d=>d.posts.map(q=>({...q,c:[]}))),mg:D.flatMap(d=>d.mg),pins:{...sd.pins,...old.pins},pairs:{},pairsAt:0};
- D.forEach(d=>{if(d.pin)n.pins[d.uid]=d.pin;(d.votes?.res||[]).forEach(i=>{const r=n.res.find(x=>x.id===i);if(r&&!r.v.includes(d.uid))r.v.push(d.uid)});(d.votes?.posts||[]).forEach(i=>{const q=n.posts.find(x=>x.id===i);if(q&&!q.v.includes(d.uid))q.v.push(d.uid)});(d.cmts||[]).forEach(c=>{const q=n.posts.find(x=>x.id===c.pid);if(q)q.c.push({u:d.uid,b:c.b})});if(d.pairs&&(d.pt||0)>=n.pairsAt){n.pairs=d.pairs;n.pairsAt=d.pt||0}});return n}
+ const n={me:old.me,tab:old.tab,users:D.map(d=>d.user),goals:D.flatMap(d=>d.goals),res:D.flatMap(d=>d.res.map(r=>({...r,v:[]}))),posts:D.flatMap(d=>d.posts.map(q=>({...q,c:[]}))),mg:D.flatMap(d=>d.mg),pins:{...sd.pins,...old.pins},};
+ D.forEach(d=>{if(d.pin)n.pins[d.uid]=d.pin;(d.votes?.res||[]).forEach(i=>{const r=n.res.find(x=>x.id===i);if(r&&!r.v.includes(d.uid))r.v.push(d.uid)});(d.votes?.posts||[]).forEach(i=>{const q=n.posts.find(x=>x.id===i);if(q&&!q.v.includes(d.uid))q.v.push(d.uid)});(d.cmts||[]).forEach(c=>{const q=n.posts.find(x=>x.id===c.pid);if(q)q.c.push({u:d.uid,b:c.b})});});return n}
 async function pull(first){try{const r=await fetch(SB.url+'/rest/v1/docs?select=id,data',{headers:HD,signal:AbortSignal.timeout(7000)});if(!r.ok)throw new Error(r.status);const rows=await r.json(),sig=JSON.stringify(rows.map(x=>[x.id,x.data]));if(DIRTY&&S.me)push();if(sig===SIG&&!first)return;SIG=sig;S=build(rows);lsave();WARN=0;{const sv=rows.find(x=>x.id==='p:'+S.me);if(sv&&!DIRTY)setBase(sv.data)}
  if(!first&&S.me&&$('#lock').hidden&&$('#seq').hidden){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&!ED&&!TE)R()}}catch(e){if(!WARN&&!first){WARN=1;toast('Cannot reach the online database. Showing saved data.')}}}
 const me=()=>S.users.find(x=>x.id===S.me),U=id=>S.users.find(x=>x.id===id)||{call:'?',av:'?'};
@@ -337,8 +336,7 @@ function resHTML(r){const own=r.u===S.me;if(ED&&ED.k==='res'&&ED.id===r.id)retur
  return `<div class="pn"><div class="row"><button class="b g vt" onclick="vt('res',${r.id})">▲ ${r.v.length}</button><div style="flex:1;min-width:0"><a href="${E(r.url)}" target="_blank" rel="noopener" style="color:var(--ac)">${E(r.t)}</a> <span class="tg">${E(r.tag)}</span>${r.ed?' <span class="mu sm">(edited)</span>':''}<div class="mu sm">Shared by ${E(U(r.u).call)}</div></div>${own?`<button class="b g" onclick="edit('res',${r.id})">Edit</button>`:''}</div></div>`}
 function postHTML(p){const own=p.u===S.me;if(ED&&ED.k==='posts'&&ED.id===p.id)return `<div class="pn"><h2>Edit strategy</h2><input id="et" value="${E(p.t)}"><textarea id="eb" rows="4">${E(p.b)}</textarea><div class="row"><button class="b" onclick="saveEd('posts',${p.id})">Save</button><button class="b g" onclick="cancelEd()">Cancel</button></div></div>`;
  return `<div class="pn"><div class="row" style="align-items:flex-start"><button class="b g vt" onclick="vt('posts',${p.id})">▲ ${p.v.length}</button><div style="flex:1;min-width:0"><b>${E(p.t)}</b>${p.ed?' <span class="mu sm">(edited)</span>':''}<div class="mu sm">by ${E(U(p.u).call)}</div><p style="margin-top:6px">${E(p.b)}</p></div>${own?`<button class="b g" onclick="edit('posts',${p.id})">Edit</button><button class="b g" onclick="delPost(${p.id})">${DP===p.id?'Confirm delete':'Delete'}</button>`:''}</div>${p.c.map(c=>`<div class="it sm"><b>${E(U(c.u).call)}:</b> ${E(c.b)}</div>`).join('')}<div class="row it"><input id="c${p.id}" placeholder="Add a reply" style="flex:1;min-width:150px"><button class="b g" onclick="cm(${p.id})">Reply</button></div></div>`}
-function shuffle(){const ids=S.users.map(u=>u.id),p=[];for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}for(let i=0;i<ids.length;i+=2)p.push(ids.slice(i,i+2));if(p.length>1&&p[p.length-1].length===1){p[p.length-2].push(p.pop()[0])}S.pairs[wk()]=p;S.pairsAt=Date.now();save();R()}
-const wk=()=>D(-((new Date().getDay()+6)%7));
+
 function saveP(){const u=me();u.call=$('#pc').value.trim()||u.call;u.av=$('#pa').value.trim()||u.av;u.bio=$('#pbio').value.trim();u.reward=$('#pr').value.trim();const L=$('#plink').value.trim();if(L&&!/^https:\/\/\S+$/.test(L))return toast('The link must start with https://');u.link=L;u.mile=parseInt($('#pm').value)||14;save();R();toast('Profile saved.')}
 function debrief(){const days=[...Array(7)].map((_,i)=>D(i-6));let t='B-2 Spirit Squad, weekly debrief\n';S.users.slice().sort((a,b)=>mpts(b)-mpts(a)).forEach((u,i)=>{const m=days.reduce((a,d)=>a+(u.log[d]?.m||0),0),g=days.reduce((a,d)=>a+(u.log[d]?.g||0),0);t+=`${i+1}. ${u.call}: ${(m/60).toFixed(1)} h studied, ${g} goals done, ${u.streak}-day streak, ${mpts(u)} pts this month\n`});return t}
 function copyD(){const t=debrief();try{navigator.clipboard.writeText(t).then(()=>toast('Debrief copied. Paste it in Discord.'),()=>toast('Select the text and copy it manually.'))}catch(e){toast('Select the text and copy it manually.')}}
@@ -434,7 +432,7 @@ const tPct=t=>{let s=0,m=0;t.subs.forEach(x=>{s+=x.s;m+=x.m});return pct(s,m)};
 const wkStart=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return ymd(x)};
 const numV=v=>{const x=parseFloat(v);return isNaN(x)?null:x};
 const colP=v=>v>=70?'var(--ok)':v>=40?'var(--hi)':'#ff6b6b';
-const tabsNow=()=>{const t=TABS.slice();if(EXL().length)t.splice(t.length-1,0,['tracker','Exam tracker']);return t};
+const tabsNow=()=>{const t=TABS.slice();if(EXL().length)t.splice(t.length-1,0,['tracker','Exam tracker']);if(ISADMIN())t.splice(t.length-1,0,['admin','Admin']);return t};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MK.draft&&!MW)dCancel()});
 function testsF(){return TS().filter(t=>(!MK.src||t.src===MK.src)&&(!MK.from||t.date>=MK.from)&&(!MK.to||t.date<=MK.to)&&(!MK.pick.length||MK.pick.includes(t.id)))}
 function subjAgg(list){const o={};list.forEach(t=>t.subs.forEach(x=>{if(MK.subj&&x.n!==MK.subj)return;o[x.n]=o[x.n]||{s:0,m:0,n:0};o[x.n].s+=x.s;o[x.n].m+=x.m;o[x.n].n++}));return o}
@@ -540,7 +538,41 @@ function dSave(){dRead();const d=MK.draft,m=$('#tmsg');const fail=x=>{if(m)m.tex
  const L=TS();if(MK.eid){const i=L.findIndex(x=>x.id===MK.eid);if(i>=0)L[i]=rec}else L.push(rec);
  MK.draft=null;MK.eid=null;save();R();toast('Test saved.')}
 
+
+// ---- Admin tools (Tachyon = p:u1). Only shown when Tachyon is logged in. ----
+const ISADMIN=()=>S.me==='u1';
+async function admFetch(uid){const r=await fetch(SB.url+'/rest/v1/docs?select=id,data',{headers:HD});if(!r.ok)throw new Error(r.status);const rows=await r.json();return rows.find(x=>x.id==='p:'+uid)}
+async function admSave(uid,change){
+ try{
+  const row=await admFetch(uid);if(!row)return toast('Pilot row not found.');
+  const d=row.data;change(d);d.v=(d.v||0)+1;
+  const r=await fetch(SB.url+'/rest/v1/docs?id=eq.p:'+uid,{method:'PATCH',headers:{...HD,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({data:d,updated_at:new Date().toISOString()})});
+  if(!r.ok)throw new Error(r.status);
+  toast('Saved for '+d.user.call+'.');pull();
+ }catch(e){toast('Admin save failed. Check your connection.')}
+}
+async function hashPin(uid,pin){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('b2:'+uid+':'+pin));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function admEdit(uid){
+ const num=id=>{const v=parseInt(document.getElementById(id).value,10);return isNaN(v)||v<0?null:v};
+ const s=num('as-'+uid),p=num('ap-'+uid),m=num('am-'+uid),l=document.getElementById('al-'+uid).value;
+ if(s===null||p===null||m===null)return toast('Use whole numbers, 0 or more.');
+ admSave(uid,d=>{d.user.streak=s;d.user.pts=p;d.user.mp=m;d.user.last=l||''});
+}
+async function admPin(uid){
+ const pin=(document.getElementById('apin-'+uid).value||'').trim();
+ if(!/^\d{4,8}$/.test(pin))return toast('Passcode must be 4 to 8 digits.');
+ const h=await hashPin(uid,pin);
+ admSave(uid,d=>{d.pin=h});
+}
+function adminHTML(){
+ if(!ISADMIN())return '<div class="pn"><p class="mu">Admin tools are only available to the admin.</p></div>';
+ return `<div class="pn"><h2>Admin</h2><div class="mu sm">Edit any pilot. Changes are saved straight to the database. To undo a sortie or claim, set the streak, points and last sortie back to their earlier values.</div></div>`+
+ S.users.map(u=>`<div class="pn"><div class="row"><b>${E(u.call)}</b><span class="mu sm">${u.id}</span></div>
+<div class="row" style="margin-top:8px"><label class="mu sm">Streak <input id="as-${u.id}" type="number" min="0" value="${u.streak}" style="width:90px"></label><label class="mu sm">Points <input id="ap-${u.id}" type="number" min="0" value="${u.pts}" style="width:90px"></label><label class="mu sm">Monthly <input id="am-${u.id}" type="number" min="0" value="${u.mp}" style="width:90px"></label><label class="mu sm">Last sortie <input id="al-${u.id}" type="date" value="${u.last||''}" style="width:auto"></label><button class="b" onclick="admEdit('${u.id}')">Save</button></div>
+<div class="row" style="margin-top:8px"><input id="apin-${u.id}" placeholder="New passcode (4 to 8 digits)" maxlength="8" inputmode="numeric" style="width:220px"><button class="b g" onclick="admPin('${u.id}')">Reset passcode</button></div></div>`).join('')}
+
 const V={
+admin(){return adminHTML()},
 tracker(){return trackerHTML()},
 epic(){const u=me(),on=epicOn(u),n=epicCount(),won=!!(u.ep&&u.ep.d===T&&u.ep.won),ps=S.users.filter(epicOn);
  const dl=S.goals.filter(g=>g.u===S.me&&g.k!=='m'&&g.date===T),left=dl.filter(g=>!g.done).length,pct=Math.min(100,n/EPIC_MIN*100);
@@ -579,11 +611,12 @@ rec(){const days=[...Array(7)].map((_,i)=>D(i-6)),tot=days.map(d=>S.users.reduce
 <div class="pn"><h2>Squad study time, last 7 days</h2><div class="cols">${days.map((d,i)=>`<div><i style="height:${tot[i]/mx*100}px"></i>${(tot[i]/60).toFixed(1)}h<br>${new Date(d+'T12:00:00').toLocaleDateString('en',{weekday:'short'})}</div>`).join('')}</div></div>
 <div class='pn'><h2>Skill radar, last 7 days</h2>${skills()}</div><div class='pn'><h2>By pilot</h2>${S.users.map(u=>{const m=days.reduce((a,d)=>a+(u.log[d]?.m||0),0),g=days.reduce((a,d)=>a+(u.log[d]?.g||0),0);return `<div class="row it"><span class="av${LVL[u.id]?' shim':''}">${E(u.av)}</span><b>${E(u.call)}</b>${u.last===T?'<i class="od" title="Online today"></i>':''}<span style="flex:1"></span><span class="tg">${(m/60).toFixed(1)} h studied</span><span class="tg">${g} goals done</span></div>`}).join('')}</div>
 <div class="pn"><h2>Sunday debrief for Discord</h2><textarea id="db" rows="6" readonly>${E(debrief())}</textarea><button class="b" onclick="copyD()">Copy debrief</button></div>`},
-pair(){const p=S.pairs[wk()];return `<div class="pn"><h2>This week’s wingmen</h2>${p?p.map(g=>`<div class="row it">${g.map(id=>`<span class="av${LVL[U(id).id]?' shim':''}">${E(U(id).av)}</span><b>${E(U(id).call)}</b>`).join('<span class="mu">with</span>')}</div>`).join(''):'<p class="mu">No pairs yet. Shuffle to assign this week’s partners.</p>'}<div style="margin-top:12px"><button class="b" onclick="shuffle()">Shuffle pairs</button></div><p class="mu sm" style="margin-top:10px">Check in with your wingman at least once before Sunday.</p></div>`},
+
 pro(){const u=me();return `<div class="pn"><h2>Pilot profile</h2><div class="row"><input id="pc" value="${E(u.call)}" placeholder="Callsign" style="flex:1"><input id="pa" value="${E(u.av)}" maxlength="4" placeholder="Avatar emoji" style="width:110px"></div><textarea id="pbio" rows="2" placeholder="Your goals in one line">${E(u.bio)}</textarea><input id="pr" value="${E(u.reward)}" placeholder="Your reward, for example: movie night" style="margin-bottom:8px"><input id="pm" type="number" min="1" value="${u.mile}" placeholder="Streak days to unlock"><input id="plink" value="${E(u.link||'')}" placeholder="Your link, starting with https://" style="margin-top:6px"><div class="row" style="margin-top:12px"><button class="b" onclick="saveP()">Save profile</button><button class='b g' onclick='intro()'>Replay intro</button><button class='b g' onclick='reveal()'>Replay reveal</button><button class='b g' onclick='exToggle()'>${me().exOn===1?'Hide exam planner':'Show exam planner'}</button></div></div><div class='pn'><h2>Passcode</h2><div class='row'><input id='np' type='password' inputmode='numeric' maxlength='8' placeholder='New passcode, 4 to 8 digits' style='flex:1;min-width:180px'><button class='b' onclick='chPin()'>Change passcode</button></div></div>`}};
 
 function R(){ epicCheck();
  if(S.tab==='tracker'&&!EXL().length)S.tab='home';
+ if(S.tab==='admin'&&!ISADMIN())S.tab='home';
  $('#whoName').textContent='Flying as '+me().call;$('#dateBar').textContent=fmtD(ymd(new Date()));
  $('#nav').innerHTML=tabsNow().map(([k,l])=>`<button class="${k===S.tab?'on':''}" onclick="S.tab='${k}';ED=null;MW=false;lsave();R()">${l}</button>`).join('');
  const mn=$('#main');mn.innerHTML='<i class="cb l"></i><i class="cb r"></i>'+V[S.tab]();mn.classList.toggle('gs',S.tab==='rec');if(S.tab!==LT){LT=S.tab;if(!RM){mn.classList.remove('scan');void mn.offsetWidth;mn.classList.add('scan');clearTimeout(scT);scT=setTimeout(()=>mn.classList.remove('scan'),950)}}rl();draw();cu();setTimeout(()=>{for(const k in LVL)delete LVL[k]},1800)}
