@@ -832,7 +832,7 @@ rec(){const days=[...Array(7)].map((_,i)=>D(i-6)),tot=days.map(d=>S.users.reduce
 <div class='pn'><h2>Skill radar, last 7 days</h2>${skills()}</div><div class='pn'><h2>By pilot</h2>${S.users.map(u=>{const m=days.reduce((a,d)=>a+(u.log[d]?.m||0),0),g=days.reduce((a,d)=>a+(u.log[d]?.g||0),0);return `<div class="row it"><span class="av${LVL[u.id]?' shim':''}">${E(u.av)}</span><b>${E(u.call)}</b>${u.last===T?'<i class="od" title="Online today"></i>':''}<span style="flex:1"></span><span class="tg">${(m/60).toFixed(1)} h studied</span><span class="tg">${g} goals done</span></div>`}).join('')}</div>
 <div class="pn"><h2>Sunday debrief for Discord</h2><textarea id="db" rows="6" readonly>${E(debrief())}</textarea><button class="b" onclick="copyD()">Copy debrief</button></div>`},
 
-pro(){const u=me();return `<div class="pn"><h2>Pilot profile</h2><div class="rsrow">${badgeHTML(u)} <span class="mu sm">${rank(u)}, level ${Math.floor(u.pts/100)+1}</span></div><div class="row"><input id="pc" value="${E(u.call)}" placeholder="Callsign" style="flex:1"><input id="pa" value="${E(u.av)}" maxlength="4" placeholder="Avatar emoji" style="width:110px"></div><textarea id="pbio" rows="2" placeholder="Your goals in one line">${E(u.bio)}</textarea><input id="pr" value="${E(u.reward)}" placeholder="Your reward, for example: movie night" style="margin-bottom:8px"><input id="pm" type="number" min="1" value="${u.mile}" placeholder="Streak days to unlock"><input id="plink" value="${E(u.link||'')}" placeholder="Your link, starting with https://" style="margin-top:6px"><div class="row" style="margin-top:12px"><button class="b" onclick="saveP()">Save profile</button><button class='b g' onclick='intro()'>Replay intro</button><button class='b g' onclick='reveal()'>Replay reveal</button><button class='b g' onclick='exToggle()'>${me().exOn===1?'Hide exam planner':'Show exam planner'}</button></div></div><div class='pn'><h2>Passcode</h2><div class='row'><input id='np' type='password' inputmode='numeric' maxlength='8' placeholder='New passcode, 4 to 8 digits' style='flex:1;min-width:180px'><button class='b' onclick='chPin()'>Change passcode</button></div></div>`}};
+pro(){const u=me();return `<div class="pn"><h2>Pilot profile</h2><div class="rsrow">${badgeHTML(u)} <span class="mu sm">${rank(u)}, level ${Math.floor(u.pts/100)+1}</span></div><div class="row"><input id="pc" value="${E(u.call)}" placeholder="Callsign" style="flex:1"><input id="pa" value="${E(u.av)}" maxlength="4" placeholder="Avatar emoji" style="width:110px"></div><textarea id="pbio" rows="2" placeholder="Your goals in one line">${E(u.bio)}</textarea><input id="pr" value="${E(u.reward)}" placeholder="Your reward, for example: movie night" style="margin-bottom:8px"><input id="pm" type="number" min="1" value="${u.mile}" placeholder="Streak days to unlock"><input id="plink" value="${E(u.link||'')}" placeholder="Your link, starting with https://" style="margin-top:6px"><div class="row" style="margin-top:12px"><button class="b" onclick="saveP()">Save profile</button><button class='b g' onclick='intro()'>Replay intro</button><button class='b g' onclick='reveal()'>Replay reveal</button><button class='b g' onclick='exToggle()'>${me().exOn===1?'Hide exam planner':'Show exam planner'}</button><button class='b g' onclick='remindToggle()'>${remindOn()?'Turn reminders off':'Turn on reminders'}</button></div></div><div class='pn'><h2>Passcode</h2><div class='row'><input id='np' type='password' inputmode='numeric' maxlength='8' placeholder='New passcode, 4 to 8 digits' style='flex:1;min-width:180px'><button class='b' onclick='chPin()'>Change passcode</button></div></div>`}};
 
 function R(){ epicCheck();
  if(S.tab==='tracker'&&!EXL().length)S.tab='home';
@@ -978,7 +978,7 @@ addEventListener('message',e=>{
 <div id='pick' hidden><div class='pk'><h2>Congratulations, all missions complete</h2><p>Choose an aircraft to fly.</p><div class='ac'><button onclick='pickAircraft(0)'>F-35 Lightning</button><button onclick='pickAircraft(1)'>B-52 Stratofortress</button><button onclick='pickAircraft(2)'>Boeing C-17 Globemaster</button><button onclick='pickAircraft(3)'>B-1 Lancer</button><button onclick='pickAircraft(4)'>B-2 Spirit</button><button onclick='pickAircraft(5)'>F-16</button><button onclick='pickAircraft(6)'>AC-130 Gunship</button><button onclick='pickAircraft(7)'>Boeing E-3 Sentry</button></div></div></div>
 <script>
 // Reminder banner and countdown on Mission control. Shows only while today's sortie is not logged.
-function cdText(){const left=Math.max(0,Date.parse(D(1)+'T00:00:00Z')-Date.now());return Math.floor(left/3600000)+' h '+Math.floor(left%3600000/60000)+' min left'}
+function cdText(){const left=Math.max(0,Date.parse(D(1)+'T00:00:00+05:30')-Date.now());return Math.floor(left/3600000)+' h '+Math.floor(left%3600000/60000)+' min left'}
 function sbannerHTML(u,done){
   if(done) return '';
   const cd=' <span class="mu sm" id="scd">'+cdText()+'</span>';
@@ -1184,5 +1184,44 @@ document.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')scanEnd()}
 })();
 </script>
 
-</body>
+<script>
+// ---- Reminders: web notifications at fixed India times ----
+// Reminders fire while the site is open in the browser (a background tab counts).
+// Each reminder slot fires once per day per pilot and device.
+const REM_SLOTS=[18,21,23];
+function istClock(){const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hourCycle:'h23',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date());const g=t=>+f.find(x=>x.type===t).value;return {h:g('hour'),m:g('minute')}}
+function remindOn(){return localStorage.getItem('b2-remind')==='on'&&('Notification' in window)&&Notification.permission==='granted'}
+async function remindEnable(){
+ if(!('Notification' in window))return toast('This browser does not support notifications.');
+ const r=await Notification.requestPermission();
+ if(r!=='granted'){localStorage.setItem('b2-remind','off');R();return toast('Notifications are blocked. Allow them in your browser settings, then try again.')}
+ localStorage.setItem('b2-remind','on');R();toast('Reminders on: 6 PM, 9 PM and 11 PM India time.');
+}
+function remindToggle(){ if(remindOn()){localStorage.setItem('b2-remind','off');R();toast('Reminders off on this device.')} else remindEnable() }
+function remindLeft(){const c=istClock(),mins=24*60-(c.h*60+c.m);return Math.floor(mins/60)+' h '+(mins%60)+' min'}
+function remindTick(){
+ if(!remindOn()||!S||!S.me)return;
+ const c=istClock(),slot=REM_SLOTS.filter(s=>c.h>=s).pop();
+ if(slot===undefined)return;
+ const key='b2-rem-'+S.me+'-'+T+'-'+slot;
+ if(localStorage.getItem(key))return;
+ localStorage.setItem(key,'1');
+ const u=me();
+ const sortie=u.last!==T;
+ const goals=S.goals.filter(g=>g.u===S.me&&g.k!=='m'&&g.date===T&&!g.done).map(g=>g.t);
+ const exams=(EXL()||[]).flatMap(x=>x.tasks.filter(t=>t.d===T&&!t.done).map(t=>t.t));
+ if(!sortie&&!goals.length&&!exams.length)return;
+ const lines=[];
+ if(sortie)lines.push('Log today\u2019s sortie (+10).');
+ if(goals.length)lines.push('Missions left ('+goals.length+'): '+goals.join(', ')+'.');
+ if(exams.length)lines.push('Exam tasks due today: '+exams.join(', ')+'.');
+ const title=slot===23?'Last call: the day ends soon':slot===21?'Day ends in 3 hours':'Reminder: finish today';
+ try{
+  const n=new Notification(title,{body:lines.join(' ')+' '+remindLeft()+' left today.',tag:'b2-remind',renotify:true});
+  n.onclick=()=>{window.focus();n.close()};
+ }catch(e){}
+}
+setInterval(()=>remindTick(),60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)remindTick()});
+</script></body>
 </html>
